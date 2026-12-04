@@ -9,10 +9,14 @@ object Validaciones {
     // Correo: algo antes de la @, algo después y un punto en el dominio (por ejemplo nombre@dominio.cl)
     private val FORMATO_CORREO = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
+    private val CODIGO_6_DIGITOS = Regex("^\\d{6}$")
+
     // Teléfono: solo dígitos, espacios, +, - y paréntesis
     private val FORMATO_TELEFONO = Regex("^[0-9+\\-() ]+$")
 
     const val MAX_MENSAJE = 500
+    const val CLAVE_MINIMA = 8
+    const val CLAVE_MAXIMA = 60
     const val MONTO_MINIMO = 1000
     const val MONTO_MAXIMO = 10_000_000
 
@@ -69,6 +73,25 @@ object Validaciones {
     fun producto(productoId: Int?, obligatorio: Boolean): String? {
         if (!obligatorio) return null
         return if (productoId == null) "Elige el producto o servicio que te interesa" else null
+    }
+
+    // CLAVE de la cuenta (registro, recuperar clave y cambio de clave). Las mismas reglas que valida el backend
+    fun clave(valor: String): String? = when {
+        valor.isBlank() -> "La clave es obligatoria"
+        valor.length < CLAVE_MINIMA -> "La clave debe tener al menos $CLAVE_MINIMA caracteres"
+        valor.length > CLAVE_MAXIMA -> "La clave no puede superar los $CLAVE_MAXIMA caracteres"
+        else -> null
+    }
+
+    // La segunda vez que se escribe la clave debe ser igual a la primera
+    fun confirmacionClave(clave: String, repetida: String): String? =
+        if (clave == repetida) null else "Las claves no coinciden"
+
+    // Código de recuperación: 6 dígitos
+    fun codigoRecuperacion(valor: String): String? = when {
+        valor.isBlank() -> "Escribe el código de 6 dígitos"
+        !CODIGO_6_DIGITOS.matches(valor.trim()) -> "El código tiene 6 dígitos"
+        else -> null
     }
 
     // Para Perfil, donde los datos son opcionales: si está vacío no hay error; si tiene algo, se valida

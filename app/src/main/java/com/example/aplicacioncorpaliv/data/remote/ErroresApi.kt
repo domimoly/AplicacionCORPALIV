@@ -14,6 +14,8 @@ fun mensajeDeError(e: Exception): String = when (e) {
     is HttpException -> when (e.code()) {
         400 -> mensajeDelServidor(e) ?: "Revisa los datos ingresados."
         401 -> "Tu sesión expiró o no tienes permiso. Inicia sesión de nuevo."
+        // 403 = el servidor sí te conoce (token válido), pero tu ROL no tiene permiso para esa acción
+        403 -> "Tu rol no tiene permiso para hacer esto."
         404 -> "No se encontró lo que se buscaba."
         503 -> mensajeDelServidor(e) ?: "Un servicio del servidor no está disponible por ahora."
         else -> "El servidor respondió con un error (${e.code()})."

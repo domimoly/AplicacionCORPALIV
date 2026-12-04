@@ -49,7 +49,7 @@ import java.util.Locale
 // EXPLICAR: muestra las colaboraciones que la persona envió desde 'Colaborar' y, para cada una, EN QUÉ ESTADO VA
 // (Recibida, En revisión, Contactado, Concretado o Descartado) y el mensaje del equipo si lo hay.
 // Arriba hay una caja para consultar una solicitud con su CÓDIGO DE SEGUIMIENTO (sin necesitar cuenta).
-// El estado lo cambia el gestor desde 'Acceso gestores'. También se pueden ver los mensajes enviados desde 'Contacto'.
+// El estado lo cambia el personal desde el 'Panel'. También se pueden ver los mensajes enviados desde 'Contacto'.
 // AVANZADO: toda la pantalla es UNA sola LazyColumn con secciones (item { }) para que se pueda desplazar completa.
 @Composable
 fun RegistrosScreen(
