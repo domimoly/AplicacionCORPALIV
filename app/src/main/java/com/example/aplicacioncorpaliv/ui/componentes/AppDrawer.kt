@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -28,16 +29,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.example.aplicacioncorpaliv.model.Pantallas
+import com.example.aplicacioncorpaliv.model.RolUsuario
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 // MENÚ LATERAL (el que se abre con el botón MENU de la barra superior).
-// EXPLICAR: está ordenado en grupos separados por una línea (HorizontalDivider):
-//   1) conocer CORPALIV  2) lo mío (solicitudes y perfil)  3) acceso gestores  4) configuración (el engranaje, al final).
+// EXPLICAR: el menú DEPENDE DEL ROL. Cada ítem se muestra solo si el rol puede ver esa pantalla (rol.puedeVer):
+//   - Colaborador: 1) conocer CORPALIV  2) lo mío (solicitudes y perfil)  3) mi cuenta  4) configuración.
+//   - Personal (administrador, gestor, analista): panel de solicitudes, mi cuenta y configuración.
 // Cada ítem es una llamada a 'ItemMenu'. Para agregar una pantalla: sumar un ItemMenu aquí (el texto debe ser igual
-// al del 'when' de App.kt) y un caso en el 'when'.
+// al del 'when' de App.kt), agregarla a la lista 'pantallas' de los roles que la pueden ver (RolUsuario.kt) y un caso en el 'when'.
 @Composable
 fun AppDrawer(
+    rol: RolUsuario,
     pantallaActual: String,
     onPantallaSeleccionada: (String) -> Unit,
     contenido: @Composable (abrirMenu: () -> Unit) -> Unit
@@ -59,27 +64,33 @@ fun AppDrawer(
                             .width(220.dp)
                     )
 
-                    // Grupo 1: conocer CORPALIV
-                    ItemMenu("Quiénes somos", Icons.Filled.Info, pantallaActual, onPantallaSeleccionada, drawerState, scope)
-                    ItemMenu("Programas", Icons.Filled.Groups, pantallaActual, onPantallaSeleccionada, drawerState, scope)
-                    ItemMenu("Productos", Icons.Filled.ShoppingCart, pantallaActual, onPantallaSeleccionada, drawerState, scope)
-                    ItemMenu("Impacto", Icons.Filled.Star, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    // Grupo 1: conocer CORPALIV (la parte pública: solo el colaborador)
+                    ItemMenu(rol, Pantallas.QUIENES_SOMOS, Icons.Filled.Info, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    ItemMenu(rol, Pantallas.PROGRAMAS, Icons.Filled.Groups, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    ItemMenu(rol, Pantallas.PRODUCTOS, Icons.Filled.ShoppingCart, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    ItemMenu(rol, Pantallas.IMPACTO, Icons.Filled.Star, pantallaActual, onPantallaSeleccionada, drawerState, scope)
 
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
+                    // EXPLICAR: cada línea separadora se dibuja solo si el rol ve el primer ítem de su grupo (así no quedan líneas sueltas)
+                    if (rol.puedeVer(Pantallas.QUIENES_SOMOS)) {
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
+                    }
 
-                    // Grupo 2: lo que es de la persona
-                    ItemMenu("Mis solicitudes", Icons.Filled.CheckCircle, pantallaActual, onPantallaSeleccionada, drawerState, scope)
-                    ItemMenu("Perfil", Icons.Filled.Person, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    // Grupo 2: lo que es de la persona (solo el colaborador)
+                    ItemMenu(rol, Pantallas.MIS_SOLICITUDES, Icons.Filled.CheckCircle, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    ItemMenu(rol, Pantallas.PERFIL, Icons.Filled.Person, pantallaActual, onPantallaSeleccionada, drawerState, scope)
 
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
+                    if (rol.puedeVer(Pantallas.MIS_SOLICITUDES)) {
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
+                    }
 
-                    // Grupo 3: entrada para el personal de CORPALIV (pide correo y clave)
-                    ItemMenu("Acceso gestores", Icons.Filled.Lock, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    // Grupo 3: el panel de solicitudes (solo el personal) y la cuenta (todos los roles)
+                    ItemMenu(rol, Pantallas.PANEL, Icons.Filled.Dashboard, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    ItemMenu(rol, Pantallas.MI_CUENTA, Icons.Filled.Lock, pantallaActual, onPantallaSeleccionada, drawerState, scope)
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
 
                     // Grupo 4: el engranaje va al final. Incluye accesibilidad y novedades
-                    ItemMenu("Configuración", Icons.Filled.Settings, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    ItemMenu(rol, Pantallas.CONFIGURACION, Icons.Filled.Settings, pantallaActual, onPantallaSeleccionada, drawerState, scope)
                 }
             }
         }
@@ -93,9 +104,10 @@ fun AppDrawer(
 }
 
 // Un ítem del menú: ícono + texto. Al tocarlo cambia la pantalla y cierra el menú.
-// EXPLICAR: antes cada ítem repetía este bloque completo; al ser una función aparte, el menú queda mucho más corto.
+// EXPLICAR: si el rol no puede ver esa pantalla, el ítem simplemente no se dibuja (return).
 @Composable
 private fun ItemMenu(
+    rol: RolUsuario,
     texto: String,
     icono: ImageVector,
     pantallaActual: String,
@@ -103,6 +115,9 @@ private fun ItemMenu(
     drawerState: DrawerState,
     scope: CoroutineScope
 ) {
+    if (!rol.puedeVer(texto)) {
+        return
+    }
     NavigationDrawerItem(
         label = { Text(texto) },
         icon = { Icon(imageVector = icono, contentDescription = null) },

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,7 +23,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,11 +35,10 @@ import com.example.aplicacioncorpaliv.ui.componentes.OlaDecorativa
 
 // PANTALLA DE BIENVENIDA: se muestra una sola vez al abrir la app y da contexto de qué es CORPALIV.
 // EXPLICAR: onContinuar es una función que recibe desde App.kt. Al presionar el botón se llama,
-// y App.kt cambia su estado para mostrar la app normal (ver 'mostrarBienvenida' en App.kt).
+// y App.kt cambia su estado para pasar a la pantalla de acceso (ver 'mostrarBienvenida' en App.kt).
 @Composable
 fun BienvenidaScreen(
-    onContinuar: () -> Unit,
-    onAccesoGestores: () -> Unit = {}
+    onContinuar: () -> Unit
 ) {
     // Todo va en una columna con scroll (así funciona también en pantallas chicas o en horizontal)
     Column(
@@ -90,13 +89,15 @@ fun BienvenidaScreen(
 
         Spacer(modifier = Modifier.size(28.dp))
 
+        // EXPLICAR: este botón lleva a la pantalla de acceso (iniciar sesión, crear cuenta o recuperar la clave).
+        // Sin iniciar sesión no se puede entrar a la app: lo que se ve después depende del rol de la cuenta.
         Button(
             onClick = onContinuar,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
         ) {
-            Text("Continuar")
+            Text("Ingresar")
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -104,16 +105,12 @@ fun BienvenidaScreen(
             )
         }
 
-        // EXPLICAR: botón de texto, discreto, para el personal de CORPALIV. No hay registro ni login para visitantes:
-        // el único login de la app es el de los gestores.
-        TextButton(
-            onClick = onAccesoGestores,
+        // Deja espacio para los botones del sistema del teléfono (antes lo daba el botón de texto que estaba aquí)
+        Spacer(
             modifier = Modifier
-                .navigationBarsPadding()   // deja espacio para los botones del sistema del teléfono
-                .padding(bottom = 24.dp)
-        ) {
-            Text("Soy del equipo CORPALIV · Acceso gestores")
-        }
+                .navigationBarsPadding()
+                .height(24.dp)
+        )
     }
 }
 

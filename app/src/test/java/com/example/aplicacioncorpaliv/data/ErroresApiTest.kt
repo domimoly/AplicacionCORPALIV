@@ -34,6 +34,11 @@ class ErroresApiTest {
     }
 
     @Test
+    fun `403 avisa que el rol no tiene permiso`() {
+        assertEquals("Tu rol no tiene permiso para hacer esto.", mensajeDeError(errorHttp(403)))
+    }
+
+    @Test
     fun `404 avisa que no se encontro`() {
         assertEquals("No se encontró lo que se buscaba.", mensajeDeError(errorHttp(404)))
     }

@@ -34,12 +34,15 @@
 6. [Cómo está organizado el proyecto](#cómo-está-organizado-el-proyecto)
 7. [Microservicios (backend)](#microservicios-backend)
 8. [Endpoints](#endpoints)
-9. [API externa](#api-externa)
-10. [Cómo ejecutar la app](#cómo-ejecutar-la-app)
-11. [Cómo ejecutar el backend](#cómo-ejecutar-el-backend)
-12. [Pruebas unitarias](#pruebas-unitarias)
-13. [APK firmado](#apk-firmado)
-14. [Cosas que faltan por mejorar](#cosas-que-faltan-por-mejorar)
+9. [Roles y privilegios](#roles-y-privilegios)
+10. [Programación orientada a objetos](#programación-orientada-a-objetos)
+11. [API externa](#api-externa)
+12. [Cómo ejecutar la app](#cómo-ejecutar-la-app)
+13. [Cómo ejecutar el backend](#cómo-ejecutar-el-backend)
+14. [Pruebas unitarias](#pruebas-unitarias)
+15. [Evidencia de trabajo colaborativo](#evidencia-de-trabajo-colaborativo)
+16. [APK firmado](#apk-firmado)
+17. [Cosas que faltan por mejorar](#cosas-que-faltan-por-mejorar)
 
 ---
 
@@ -61,28 +64,30 @@ Hicimos una app móvil para que empresas y personas que quieran ayudar puedan:
 - **Seguir** en qué estado va su solicitud, usando un código de seguimiento.
 - **Escribir** al equipo por el formulario de contacto.
 
-El equipo de CORPALIV (gestores) entra con correo y clave para revisar las solicitudes y cambiarles el estado.
+Cualquier persona puede **crear su cuenta** y, si olvida la clave, **recuperarla**. El equipo de CORPALIV entra con correo y clave y, según su **rol** (administrador, gestor o analista), revisa las solicitudes y puede cambiarles el estado. Los permisos están en [Roles y privilegios](#roles-y-privilegios).
 
 > [!NOTE]
 > Es un MVP (una primera versión), no una app lista para publicar. Todos los datos que aparecen son **ficticios**, de ejemplo.
 
 > [!IMPORTANT]
-> **Estado actual:** la app está conectada a los 4 microservicios con **Retrofit**: programas, productos e impacto se leen del servidor; las solicitudes y mensajes de contacto se envían al servidor; y el gestor inicia sesión con un token JWT. Si el servidor no responde, programas, productos e impacto muestran datos de respaldo y un aviso con botón **Reintentar**. Room y DataStore se mantienen para la copia local de "Mis solicitudes", el perfil y la accesibilidad. Además usa una **API externa** (feriados de Chile).
+> **Estado actual:** la app está conectada a los 4 microservicios con **Retrofit**: programas, productos e impacto se leen del servidor; las solicitudes y mensajes de contacto se envían al servidor; y las personas inician sesión con un token JWT que lleva su rol. Si el servidor no responde, programas, productos e impacto muestran datos de respaldo y un aviso con botón **Reintentar**. Room y DataStore se mantienen para la copia local de "Mis solicitudes", el perfil y la accesibilidad. Además usa una **API externa** (feriados de Chile).
 
 ## Funcionalidades
 
 | Pantalla | Qué permite hacer |
 |---|---|
-| **Bienvenida** | Pantalla inicial con el logo y qué se puede hacer en la app. Tiene un botón discreto de "Acceso gestores" para el equipo. |
+| **Bienvenida** | Pantalla inicial con el logo y qué se puede hacer en la app. Su botón **Ingresar** lleva a la pantalla de acceso. |
+| **Acceso** | Es la pantalla principal mientras no haya sesión: **iniciar sesión**, **crear cuenta** (rol Colaborador) y **recuperar la clave** (código de 6 dígitos en 2 pasos). Sin iniciar sesión no hay menú ni otras pantallas. Al entrar, la app muestra la vista del rol de la cuenta (ver [Roles y privilegios](#roles-y-privilegios)). |
 | **Inicio** | Mensaje de bienvenida, cifras de ejemplo y botones para ir a Colaborar y a Contacto. |
 | **Quiénes somos, Programas, Productos e Impacto** | Tarjetas que se expanden, filtro por categoría, historias e indicadores de impacto. Programas, Productos e Impacto vienen de los microservicios (con datos de respaldo si no hay conexión). |
 | **Colaborar** | Formulario con nombre y empresa (si corresponde), correo o teléfono, mensaje (se puede **dictar por voz**), una tarjeta que explica cada **modalidad de colaboración** y a qué ayuda el aporte, tipo de colaboración, **producto o servicio** (una lista que aparece solo si el tipo es "Compra de productos"), monto (solo si es donación), fecha opcional, contacto prioritario y política de privacidad. La app registra el interés y no hace pagos. Cada campo se valida y muestra un ícono y un mensaje si hay un error. Arriba muestra los **próximos feriados de Chile** (API externa) para ayudar a elegir la fecha. Al enviar, el servidor entrega un **código de seguimiento** que se puede copiar. |
 | **Mis solicitudes** | Lista de las solicitudes enviadas con su estado y el mensaje del equipo; el botón **Actualizar estados** pregunta al servidor el estado actual. Se puede consultar una solicitud escribiendo su código. También muestra los mensajes enviados por Contacto, con botón para eliminar. |
 | **Contacto** | Formulario con nombre, correo, mensaje y casilla de privacidad, también con validaciones. El mensaje llega al servidor como una solicitud de tipo "Otro". |
 | **Perfil** | Guarda nombre y correo o teléfono (rellenan solos los formularios) y permite elegir una imagen desde la galería o tomarla con la cámara. |
-| **Acceso gestores** | Login para el equipo de CORPALIV (contra `ms-admin`). Dentro, el gestor ve **todas las solicitudes del servidor**, les cambia el estado, deja un mensaje o las elimina. En las solicitudes de compra ve también el producto elegido. |
+| **Panel** | Solo para el personal (administrador, gestor, analista): **todas las solicitudes del servidor**. El gestor y el administrador además les cambian el estado, dejan un mensaje o las eliminan, y el analista solo las lee. En las solicitudes de compra se ve también el producto elegido. |
+| **Mi cuenta** | Para todos los roles: ver el rol y lo que puede hacer, **modificar el perfil** (nombre y clave, que se guarda en el servidor) y cerrar sesión. |
 | **Configuración** | Accesibilidad (por ejemplo lectura en voz alta y alto contraste) y preferencia de novedades. Se abre con el engranaje, al final del menú lateral. |
-| **Navegación** | Menú lateral con grupos e íconos y barra inferior (Inicio, Colaborar, Contacto). |
+| **Navegación** | Menú lateral con grupos e íconos y barra inferior. **Cambian según el rol**: el colaborador ve Inicio, Colaborar y Contacto abajo; el personal ve Panel y Mi cuenta. |
 | **Animaciones** | Transición suave entre pantallas, mensajes de éxito que aparecen y desaparecen, íconos de error e indicador de carga al guardar. |
 
 ### Estados de una solicitud
@@ -152,7 +157,7 @@ Dentro de `app/src/main/java/com/example/aplicacioncorpaliv/`:
 
 | Carpeta | Contenido |
 |---|---|
-| `model/` | Datos de los formularios, tipos de colaboración, estados, código de seguimiento y **validaciones** (`Validaciones.kt`) |
+| `model/` | Datos de los formularios, tipos de colaboración, estados, código de seguimiento, **validaciones** (`Validaciones.kt`), datos de la cuenta (`Cuenta.kt`) y los **roles** (`RolUsuario.kt`) |
 | `data/` | Base de datos Room, DataStore, repositorios y cámara |
 | `data/remote/` | Retrofit: direcciones (`ApiConfig`), interfaces de cada servicio y de la API externa, y mensajes de error |
 | `viewmodel/` | La lógica de cada pantalla |
@@ -186,6 +191,10 @@ Los que dicen **token** requieren el encabezado `Authorization: Bearer <token>`.
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/auth/login` | público | Entrega el token (correo y clave) |
+| ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/auth/registro` | público | Una persona crea su cuenta. El servidor siempre le da el rol COLABORADOR y devuelve el token |
+| ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/auth/recuperar` | público | Recuperar la clave, paso 1: genera un código de 6 dígitos (vence en 15 minutos) |
+| ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/auth/restablecer` | público | Recuperar la clave, paso 2: correo + código + clave nueva |
+| ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) ![PUT](https://img.shields.io/badge/PUT-FFC30D?style=flat-square&labelColor=555) | `/auth/perfil` | token (cualquier rol) | Ver y modificar el perfil propio (nombre y clave) |
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/usuarios` | token de ADMIN | Lista y crea usuarios |
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) ![PUT](https://img.shields.io/badge/PUT-FFC30D?style=flat-square&labelColor=555) ![DELETE](https://img.shields.io/badge/DELETE-D81B60?style=flat-square) | `/usuarios/{id}` | token de ADMIN | Consulta, edita y elimina un usuario |
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/roles` | token de ADMIN | Lista de roles |
@@ -198,9 +207,9 @@ Los que dicen **token** requieren el encabezado `Authorization: Bearer <token>`.
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/historias`, `/historias/{id}` | público | Historias de impacto |
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/indicadores`, `/indicadores/{id}` | público | Indicadores de impacto |
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/programas/{id}/exists` | público | Lo usa ms-vinculacion |
-| ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/programas/admin`, `/historias/admin`, `/indicadores/admin` | token | Lista completa, incluye borradores |
-| ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/programas`, `/historias`, `/indicadores` | token | Crear |
-| ![PUT](https://img.shields.io/badge/PUT-FFC30D?style=flat-square&labelColor=555) ![DELETE](https://img.shields.io/badge/DELETE-D81B60?style=flat-square) | `/programas/{id}`, `/historias/{id}`, `/indicadores/{id}` | token | Editar y eliminar |
+| ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/programas/admin`, `/historias/admin`, `/indicadores/admin` | token (ADMIN, GESTOR o ANALISTA) | Lista completa, incluye borradores |
+| ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/programas`, `/historias`, `/indicadores` | token (ADMIN o GESTOR) | Crear |
+| ![PUT](https://img.shields.io/badge/PUT-FFC30D?style=flat-square&labelColor=555) ![DELETE](https://img.shields.io/badge/DELETE-D81B60?style=flat-square) | `/programas/{id}`, `/historias/{id}`, `/indicadores/{id}` | token (ADMIN o GESTOR) | Editar y eliminar |
 
 ### ms-vinculacion · puerto 9092
 
@@ -209,9 +218,9 @@ Los que dicen **token** requieren el encabezado `Authorization: Bearer <token>`.
 | ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/solicitudes` | público | Crea una solicitud y devuelve su código de seguimiento. En las compras recibe el `productoId` y `ms-vinculacion` comprueba con `ms-catalogo` que exista |
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/solicitudes/seguimiento/{codigo}` | público | Estado de una solicitud (sin datos personales) |
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/tipos-colaboracion` | público | Tipos de colaboración |
-| ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/solicitudes` (filtro opcional `?estado=`), `/solicitudes/{id}`, `/solicitudes/{id}/historial` | token | Consulta para el gestor |
-| ![PATCH](https://img.shields.io/badge/PATCH-FF8A3D?style=flat-square) | `/solicitudes/{id}/estado` | token | Cambia el estado y deja el historial |
-| ![DELETE](https://img.shields.io/badge/DELETE-D81B60?style=flat-square) | `/solicitudes/{id}` | token | Elimina la solicitud y su historial |
+| ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/solicitudes` (filtro opcional `?estado=`), `/solicitudes/{id}`, `/solicitudes/{id}/historial` | token (ADMIN, GESTOR o ANALISTA) | Consulta para el personal |
+| ![PATCH](https://img.shields.io/badge/PATCH-FF8A3D?style=flat-square) | `/solicitudes/{id}/estado` | token (ADMIN o GESTOR) | Cambia el estado y deja el historial |
+| ![DELETE](https://img.shields.io/badge/DELETE-D81B60?style=flat-square) | `/solicitudes/{id}` | token (ADMIN o GESTOR) | Elimina la solicitud y su historial |
 
 ### ms-catalogo · puerto 9094
 
@@ -219,9 +228,59 @@ Los que dicen **token** requieren el encabezado `Authorization: Bearer <token>`.
 |---|---|---|---|
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/productos`, `/productos/{id}`, `/categorias`, `/categorias/{id}` | público | Catálogo |
 | ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/productos/{id}/exists` | público | Lo usa ms-vinculacion |
-| ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/productos/admin` | token | Lista completa del catálogo |
-| ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/productos`, `/categorias` | token | Crear |
-| ![PUT](https://img.shields.io/badge/PUT-FFC30D?style=flat-square&labelColor=555) ![DELETE](https://img.shields.io/badge/DELETE-D81B60?style=flat-square) | `/productos/{id}`, `/categorias/{id}` | token | Editar y eliminar |
+| ![GET](https://img.shields.io/badge/GET-00A878?style=flat-square) | `/productos/admin` | token (ADMIN, GESTOR o ANALISTA) | Lista completa del catálogo |
+| ![POST](https://img.shields.io/badge/POST-6A60AA?style=flat-square) | `/productos`, `/categorias` | token (ADMIN o GESTOR) | Crear |
+| ![PUT](https://img.shields.io/badge/PUT-FFC30D?style=flat-square&labelColor=555) ![DELETE](https://img.shields.io/badge/DELETE-D81B60?style=flat-square) | `/productos/{id}`, `/categorias/{id}` | token (ADMIN o GESTOR) | Editar y eliminar |
+
+## Roles y privilegios
+
+El sistema tiene **4 roles**. El rol viaja dentro del token JWT (dato `rol`) y **cada microservicio lo revisa por su cuenta** (`hasAnyRole` en su `SecurityConfig`). Si el token es válido pero el rol no tiene permiso, el servidor responde **403**; si el token falta o venció, responde **401**.
+
+| Privilegio | ADMIN | GESTOR | ANALISTA | COLABORADOR |
+|---|:---:|:---:|:---:|:---:|
+| Cómo se obtiene la cuenta | cuenta de ejemplo | cuenta de ejemplo | cuenta de ejemplo | **se registra desde la app** |
+| Ver el panel de solicitudes | ✅ | ✅ | ✅ (solo lectura) | ❌ |
+| Cambiar el estado de una solicitud | ✅ | ✅ | ❌ | ❌ |
+| Eliminar una solicitud | ✅ | ✅ | ❌ | ❌ |
+| Ver las listas completas `/admin` (con borradores) | ✅ | ✅ | ✅ | ❌ |
+| Crear, editar y eliminar programas, historias, indicadores y productos | ✅ | ✅ | ❌ | ❌ |
+| Administrar usuarios y roles (`/usuarios`, `/roles`, desde Swagger) | ✅ | ❌ | ❌ | ❌ |
+| Ver y modificar su propio perfil (`/auth/perfil`) | ✅ | ✅ | ✅ | ✅ |
+
+**Cuentas de ejemplo (ficticias, las crea `ms-admin` al iniciar):**
+
+| Correo | Clave | Rol |
+|---|---|---|
+| `admin@ejemplo.cl` | `Admin2026` | ADMIN |
+| `gestor@ejemplo.cl` | `Gestor2026` | GESTOR |
+| `analista@ejemplo.cl` | `Analista2026` | ANALISTA |
+
+- **Registro seguro:** quien se registra desde la app no elige el rol. La petición de registro ni siquiera tiene ese campo: el servidor siempre crea la cuenta como COLABORADOR, así nadie puede registrarse como administrador.
+- **Recuperar la clave:** se pide un código de 6 dígitos, que se guarda con hash, vence a los 15 minutos, sirve una sola vez y se anula tras 5 intentos equivocados. Este proyecto **no tiene servicio de correo**, así que en modo demostración (`recuperacion.mostrar-codigo=true`) el servidor devuelve el código y la app lo muestra en pantalla. En un sistema real el código se enviaría por correo y esa opción se apagaría.
+- **En la app** las pantallas y los botones se muestran u ocultan según el rol (por ejemplo, el analista no ve "Eliminar" ni "Cambiar estado"), pero la seguridad real está en el backend: aunque se mostrara el botón, el servidor respondería 403.
+- **Vista por rol:** al iniciar sesión, cada rol entra a **su propia vista**. El menú lateral y la barra inferior salen de la lista de pantallas del rol (`RolUsuario.pantallas`), y si se intenta abrir una pantalla que no está en esa lista, la app lo devuelve a la pantalla inicial de su rol.
+
+| Pantalla | ADMIN | GESTOR | ANALISTA | COLABORADOR |
+|---|:---:|:---:|:---:|:---:|
+| Panel de solicitudes | ✅ | ✅ | ✅ (solo lectura) | ❌ |
+| Mi cuenta (perfil, cerrar sesión) | ✅ | ✅ | ✅ | ✅ |
+| Configuración (accesibilidad) | ✅ | ✅ | ✅ | ✅ |
+| Inicio, Quiénes somos, Programas, Productos e Impacto | ❌ | ❌ | ❌ | ✅ |
+| Colaborar, Mis solicitudes y Contacto | ❌ | ❌ | ❌ | ✅ |
+| Perfil con foto (cámara o galería) | ❌ | ❌ | ❌ | ✅ |
+| Pantalla con la que empieza | Panel | Panel | Panel | Inicio |
+
+**Cómo comprobarlo:** iniciar sesión en la app con `analista@ejemplo.cl` (ve las solicitudes sin botones para modificarlas), con `gestor@ejemplo.cl` (ve los botones) y con una cuenta de colaborador recién creada (ve la parte pública y no el panel). Ninguna cuenta del personal ve el perfil con foto, Colaborar ni Contacto. O en Swagger: con el token del analista, `PATCH /solicitudes/{id}/estado` responde 403.
+
+## Programación orientada a objetos
+
+| Concepto | Dónde está |
+|---|---|
+| **Herencia** | `RolUsuario` (`model/RolUsuario.kt`) es la clase padre. `Personal` hereda de ella, y `Administrador`, `Gestor` y `Analista` heredan de `Personal`; `Colaborador` hereda directo de `RolUsuario`. En Android también se hereda de `ViewModel` y, en el backend, las excepciones heredan de `RuntimeException`. |
+| **Polimorfismo** | Cada rol **redefine** (`override`) lo que puede hacer (`puedeCambiarEstado`, `puedeEliminar`...), qué pantallas ve (`pantallas`, `pantallaInicial`, `barraInferior`) y su `mensajeDeBienvenida(...)`. La pantalla no pregunta "¿eres ADMIN?": llama a `rol.puedeEliminar` o `rol.mensajeDeBienvenida(nombre)` y cada rol responde distinto. |
+| **Clases abstractas y selladas** | `RolUsuario` es una `sealed class` con un método abstracto: la lista de roles es cerrada (solo esos 4). También `ResultadoConsulta` (`sealed interface`) y `AppDatabase` (`abstract class`). |
+| **Interfaces** | Las APIs de Retrofit (`AdminApi`, `VinculacionApi`...), los DAO de Room y, en el backend, los repositorios (`JpaRepository`) y `DataLoader` (`CommandLineRunner`). |
+| **Encapsulamiento** | El token vive en una variable `private` del `GestorViewModel`; los estados son `MutableStateFlow` privados que se exponen solo como `StateFlow` de lectura. En el backend, `RolSistema` (enum) concentra los nombres de los roles. |
 
 ## API externa
 
@@ -246,7 +305,7 @@ Se usa con su propio Retrofit, repositorio y ViewModel, **separados** de los mic
 > [!WARNING]
 > Con Java 25 en "Gradle JDK" da error. Si ya tenías instalada una versión anterior de la app, desinstálala antes, porque la base de datos cambió.
 
-**Cuenta de prueba del gestor (ficticia, la crea el backend):** `gestor@ejemplo.cl` / `Gestor2026`
+**Cuentas de prueba (ficticias, las crea el backend):** `gestor@ejemplo.cl` / `Gestor2026` y `analista@ejemplo.cl` / `Analista2026`. Las cuentas de colaborador se crean con **Ingresar → Crear cuenta**. Todas están en [Roles y privilegios](#roles-y-privilegios).
 
 ## Cómo ejecutar el backend
 
@@ -297,6 +356,8 @@ Para ejecutar las pruebas de un servicio: `./mvnw test`.
 
 Se probaron los **ViewModels y Repositories** con **JUnit 4**, **MockK** (objetos falsos de la API, del DAO y del DataStore) y **kotlinx-coroutines-test**. Los tests están en `app/src/test/`.
 
+Hay **160 pruebas en 22 archivos**. Las de roles, registro, recuperación de la clave y perfil están en `GestorViewModelTest`, `GestorRepositoryTest`, `model/RolUsuarioTest.kt` y `model/ValidacionesCuentaTest.kt`.
+
 Cobertura medida con **JaCoCo** (reporte `app/build/reports/coverage/test/debug/index.html`):
 
 | Paquete / clase | Cobertura de instrucciones |
@@ -311,6 +372,24 @@ Para ejecutarlas desde la terminal, en la carpeta del proyecto Android:
 ./gradlew testDebugUnitTest
 ./gradlew createDebugUnitTestCoverageReport
 ```
+
+## Evidencia de trabajo colaborativo
+
+El trabajo se organiza en un tablero de Trello y en dos repositorios de GitHub. Los commits de cada integrante se pueden revisar en el historial de GitHub (pestaña **Commits**) o con este comando dentro de cada repositorio:
+
+```bash
+git shortlog -sn --all
+```
+
+Commits por persona al momento de escribir esta sección:
+
+| Repositorio | Dominga Ruiz | Javiera Faundez | Computador del laboratorio (`AV-Alumno`) |
+|---|:---:|:---:|:---:|
+| [AplicacionCORPALIV](https://github.com/domimoly/AplicacionCORPALIV) (app) | 39 | 1 | 1 |
+| [AplicacionCORPALIVBackend](https://github.com/domimoly/AplicacionCORPALIVBackend) (backend) | 6 | 0 | 0 |
+
+- Tablero de Trello: **[CORPALIV - DSY1105](https://trello.com/b/0xajfhos/corpaliv-dsy1105)**.
+- Los commits hechos desde el computador del laboratorio de Duoc salen con el nombre `AV-Alumno`.
 
 ## APK firmado
 
@@ -332,7 +411,9 @@ Resultado: el aviso de que el APK se generó y el archivo `app-release.apk` en `
 
 ## Cosas que faltan por mejorar
 
-- [ ] Guardar la sesión del gestor al cerrar la app (hoy el token vive solo en memoria).
+- [ ] Guardar la sesión al cerrar la app (hoy el token vive solo en memoria).
+- [ ] Enviar el código de recuperación de la clave por correo (hoy, en modo demostración, el servidor lo devuelve y la app lo muestra).
+- [ ] Administrar usuarios desde la app (hoy solo el ADMIN puede hacerlo desde Swagger).
 - [ ] Guardar en el teléfono los programas, productos e impacto para verlos sin conexión (hoy se usan datos de respaldo fijos).
 - [ ] Permitir al gestor crear y editar programas y productos desde la app (hoy los endpoints existen, pero solo se usan desde Swagger).
 - [ ] Guardar la imagen del perfil al cerrar la app.
