@@ -362,9 +362,9 @@ Cobertura medida con **JaCoCo** (reporte `app/build/reports/coverage/test/debug/
 
 | Paquete / clase | Cobertura de instrucciones |
 |---|---|
-| `viewmodel` (todos los ViewModels) | **90%** |
+| `viewmodel` (todos los ViewModels) | **92%** |
 | `RegistroRepository` | **94%** |
-| `GestorRepository` | **81%** |
+| `GestorRepository` | **91%** |
 
 Para ejecutarlas desde la terminal, en la carpeta del proyecto Android:
 
