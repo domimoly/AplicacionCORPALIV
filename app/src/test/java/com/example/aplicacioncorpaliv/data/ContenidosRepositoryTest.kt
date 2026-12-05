@@ -38,4 +38,14 @@ class ContenidosRepositoryTest {
 
         assertEquals(indicadores, repositorio.getIndicadores())
     }
+
+    @Test
+    fun `sin conexion getProgramas entrega la copia guardada en el telefono`() = runTest {
+        val programas = listOf(Programa(1, "Programa Prueba", "Resumen", "Descripción", "Educación"))
+        val copias = mockk<CacheContenidoDao>()
+        coEvery { api.getProgramas() } throws java.io.IOException("sin internet")
+        coEvery { copias.obtener("programas") } returns CacheContenido("programas", com.google.gson.Gson().toJson(programas))
+
+        assertEquals(programas, ContenidosRepository(api, copias).getProgramas())
+    }
 }

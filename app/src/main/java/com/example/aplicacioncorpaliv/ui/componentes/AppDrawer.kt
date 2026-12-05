@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -37,7 +39,8 @@ import kotlinx.coroutines.launch
 // MENÚ LATERAL (el que se abre con el botón MENU de la barra superior).
 // EXPLICAR: el menú DEPENDE DEL ROL. Cada ítem se muestra solo si el rol puede ver esa pantalla (rol.puedeVer):
 //   - Colaborador: 1) conocer CORPALIV  2) lo mío (solicitudes y perfil)  3) mi cuenta  4) configuración.
-//   - Personal (administrador, gestor, analista): panel de solicitudes, mi cuenta y configuración.
+//   - Personal (administrador, gestor, analista): panel de solicitudes, mi cuenta y configuración. El gestor y el administrador
+//     ven además 'Contenidos', y el administrador también 'Usuarios'.
 // Cada ítem es una llamada a 'ItemMenu'. Para agregar una pantalla: sumar un ItemMenu aquí (el texto debe ser igual
 // al del 'when' de App.kt), agregarla a la lista 'pantallas' de los roles que la pueden ver (RolUsuario.kt) y un caso en el 'when'.
 @Composable
@@ -85,6 +88,8 @@ fun AppDrawer(
 
                     // Grupo 3: el panel de solicitudes (solo el personal) y la cuenta (todos los roles)
                     ItemMenu(rol, Pantallas.PANEL, Icons.Filled.Dashboard, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    ItemMenu(rol, Pantallas.CONTENIDOS, Icons.Filled.Edit, pantallaActual, onPantallaSeleccionada, drawerState, scope)
+                    ItemMenu(rol, Pantallas.USUARIOS, Icons.Filled.AccountCircle, pantallaActual, onPantallaSeleccionada, drawerState, scope)
                     ItemMenu(rol, Pantallas.MI_CUENTA, Icons.Filled.Lock, pantallaActual, onPantallaSeleccionada, drawerState, scope)
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))

@@ -749,6 +749,10 @@ private fun PanelGestor(
                                 Text("Producto: $nombreProducto")
                             }
                             // El gestor necesita el medio de contacto para poder responder, y el código para identificar la solicitud
+                            // La organización solo existe en las alianzas empresariales
+                            if (!solicitud.organizacion.isNullOrBlank()) {
+                                Text("Organización: ${solicitud.organizacion}")
+                            }
                             Text("Contacto: ${solicitud.medioContacto}")
                             Text("Código: ${solicitud.codigoSeguimiento}")
                             if (solicitud.prioritario) {

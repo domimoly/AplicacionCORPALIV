@@ -57,6 +57,7 @@ import com.example.aplicacioncorpaliv.ui.theme.TerracotaClaro
 import com.example.aplicacioncorpaliv.ui.theme.TerracotaOscuro
 import com.example.aplicacioncorpaliv.ui.theme.VerdeAzuladoClaro
 import com.example.aplicacioncorpaliv.ui.theme.VerdeAzuladoOscuro
+import com.example.aplicacioncorpaliv.viewmodel.FormularioViewModel
 import com.example.aplicacioncorpaliv.viewmodel.ProductosViewModel
 
 // Ícono y colores del círculo de cada producto, según su categoría
@@ -83,7 +84,9 @@ private fun estiloProducto(categoria: String): EstiloProducto = when (categoria)
 fun ProductosScreen(
     modifier: Modifier = Modifier,
     onPantallaSeleccionada: (String) -> Unit = {},
-    viewModel: ProductosViewModel = viewModel()
+    viewModel: ProductosViewModel = viewModel(),
+    // EXPLICAR: viewModel() entrega el MISMO FormularioViewModel que usa la pantalla Colaborar, así lo que se elige aquí aparece allá
+    formularioViewModel: FormularioViewModel = viewModel()
 ) {
     val productos by viewModel.productos.collectAsState()
     val cargando by viewModel.cargando.collectAsState()
@@ -216,8 +219,11 @@ fun ProductosScreen(
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.primary
                                     )
-                                    // 'Solicitar' lleva al formulario de Colaborar
-                                    TextButton(onClick = { onPantallaSeleccionada("Colaborar") }) {
+                                    // 'Solicitar' lleva al formulario de Colaborar con este producto ya elegido
+                                    TextButton(onClick = {
+                                        formularioViewModel.elegirProductoParaCompra(producto.id)
+                                        onPantallaSeleccionada("Colaborar")
+                                    }) {
                                         Text("Solicitar")
                                     }
                                 }

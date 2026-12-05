@@ -1,5 +1,6 @@
 package com.example.aplicacioncorpaliv.viewmodel
 
+import android.app.Application
 import com.example.aplicacioncorpaliv.MainDispatcherRule
 import com.example.aplicacioncorpaliv.data.CatalogoRepository
 import com.example.aplicacioncorpaliv.data.DatosDeEjemplo
@@ -19,6 +20,8 @@ class ProductosViewModelTest {
     @get:Rule
     val reglaMain = MainDispatcherRule()
 
+    private val aplicacion = mockk<Application>(relaxed = true)
+
     private val repositorio = mockk<CatalogoRepository>()
     private val productos = listOf(ProductoItem("Mermelada de prueba", "Alimentos", "Casera", "$3.500"))
 
@@ -26,7 +29,7 @@ class ProductosViewModelTest {
     fun `al crearse carga el catalogo del servidor`() {
         coEvery { repositorio.getProductos() } returns productos
 
-        val viewModel = ProductosViewModel(repositorio)
+        val viewModel = ProductosViewModel(aplicacion, repositorio)
 
         assertEquals(productos, viewModel.productos.value)
         assertNull(viewModel.error.value)
@@ -37,7 +40,7 @@ class ProductosViewModelTest {
     fun `si el servidor falla muestra el catalogo de ejemplo y un mensaje`() {
         coEvery { repositorio.getProductos() } throws IOException("sin conexión")
 
-        val viewModel = ProductosViewModel(repositorio)
+        val viewModel = ProductosViewModel(aplicacion, repositorio)
 
         assertEquals(DatosDeEjemplo.productos, viewModel.productos.value)
         assertNotNull(viewModel.error.value)
@@ -46,7 +49,7 @@ class ProductosViewModelTest {
     @Test
     fun `reintentar carga el catalogo cuando el servidor vuelve`() {
         coEvery { repositorio.getProductos() } throws IOException("sin conexión")
-        val viewModel = ProductosViewModel(repositorio)
+        val viewModel = ProductosViewModel(aplicacion, repositorio)
 
         coEvery { repositorio.getProductos() } returns productos
         viewModel.cargar()

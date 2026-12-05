@@ -1,7 +1,9 @@
 package com.example.aplicacioncorpaliv.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.aplicacioncorpaliv.data.AppDatabase
 import com.example.aplicacioncorpaliv.data.CatalogoRepository
 import com.example.aplicacioncorpaliv.data.DatosDeEjemplo
 import com.example.aplicacioncorpaliv.model.ProductoItem
@@ -11,9 +13,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 // Entrega a la pantalla Productos el catálogo del microservicio ms-catalogo (mismo patrón que ProgramasViewModel).
-class ProductosViewModel(
-    private val repositorio: CatalogoRepository = CatalogoRepository()
-) : ViewModel() {
+class ProductosViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: CatalogoRepository = CatalogoRepository(copias = AppDatabase.getInstance(application).cacheContenidoDao())
+) : AndroidViewModel(application) {
 
     private val _productos = MutableStateFlow<List<ProductoItem>>(emptyList())
     val productos: StateFlow<List<ProductoItem>> = _productos.asStateFlow()

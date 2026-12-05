@@ -1,5 +1,6 @@
 package com.example.aplicacioncorpaliv.viewmodel
 
+import android.app.Application
 import com.example.aplicacioncorpaliv.MainDispatcherRule
 import com.example.aplicacioncorpaliv.data.ContenidosRepository
 import com.example.aplicacioncorpaliv.data.DatosDeEjemplo
@@ -20,6 +21,8 @@ class ImpactoViewModelTest {
     @get:Rule
     val reglaMain = MainDispatcherRule()
 
+    private val aplicacion = mockk<Application>(relaxed = true)
+
     private val repositorio = mockk<ContenidosRepository>()
     private val indicadores = listOf(IndicadorImpacto(1, "Personas atendidas", 120.0, "personas", "2026"))
     private val historias = listOf(HistoriaImpacto(1, "Historia de prueba", "Resumen", "Contenido"))
@@ -29,7 +32,7 @@ class ImpactoViewModelTest {
         coEvery { repositorio.getIndicadores() } returns indicadores
         coEvery { repositorio.getHistorias() } returns historias
 
-        val viewModel = ImpactoViewModel(repositorio)
+        val viewModel = ImpactoViewModel(aplicacion, repositorio)
 
         assertEquals(indicadores, viewModel.indicadores.value)
         assertEquals(historias, viewModel.historias.value)
@@ -41,7 +44,7 @@ class ImpactoViewModelTest {
     fun `si el servidor falla muestra datos de ejemplo y un mensaje`() {
         coEvery { repositorio.getIndicadores() } throws IOException("sin conexión")
 
-        val viewModel = ImpactoViewModel(repositorio)
+        val viewModel = ImpactoViewModel(aplicacion, repositorio)
 
         assertEquals(DatosDeEjemplo.indicadores, viewModel.indicadores.value)
         assertEquals(DatosDeEjemplo.historias, viewModel.historias.value)

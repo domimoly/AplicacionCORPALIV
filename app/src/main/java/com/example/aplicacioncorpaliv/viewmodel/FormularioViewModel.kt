@@ -25,7 +25,8 @@ data class FormularioErrores(
     val cantidad: String? = null,
     val aceptaTerminos: String? = null,
     val categoria: String? = null,
-    val producto: String? = null
+    val producto: String? = null,
+    val organizacion: String? = null
 )
 
 // AVANZADO: @JvmOverloads hace que Kotlin cree también el constructor que recibe SOLO 'application' (el que usa viewModel() en la app).
@@ -57,6 +58,9 @@ class FormularioViewModel @JvmOverloads constructor(
     fun actualizarNombre(valor: String) {
         _formulario.value = _formulario.value.copy(nombre = valor)
     }
+    fun actualizarOrganizacion(valor: String) {
+        _formulario.value = _formulario.value.copy(organizacion = valor)
+    }
     fun actualizarMedioContacto(valor: String) {
         _formulario.value = _formulario.value.copy(medioContacto = valor)
     }
@@ -79,18 +83,28 @@ class FormularioViewModel @JvmOverloads constructor(
         _formulario.value = _formulario.value.copy(fecha = valor)
     }
     // 'valor' es el CÓDIGO del tipo (por ejemplo 'DONACION')
-    // EXPLICAR: el producto solo se usa en 'Compra de productos'. Si la persona cambia a otro tipo, se borra el producto
-    // que había elegido, para no enviar un dato que ya no corresponde.
+    // EXPLICAR: el producto solo se usa en 'Compra de productos' y la organización solo en 'Alianza empresarial'.
+    // Si la persona cambia a otro tipo, se borra lo que había elegido, para no enviar un dato que ya no corresponde.
     fun actualizarCategoria(valor: String) {
         val actual = _formulario.value
         _formulario.value = actual.copy(
             categoria = valor,
-            productoId = if (valor == TiposColaboracion.COMPRA) actual.productoId else null
+            productoId = if (valor == TiposColaboracion.COMPRA) actual.productoId else null,
+            organizacion = if (valor == TiposColaboracion.ALIANZA_RSE) actual.organizacion else ""
         )
     }
     // 'valor' es el número (id) del producto elegido en la lista desplegable
     fun actualizarProducto(valor: Int?) {
         _formulario.value = _formulario.value.copy(productoId = valor)
+    }
+    // EXPLICAR: lo usa el botón 'Solicitar' de la pantalla Productos. Deja el tipo en 'Compra de productos' y el producto
+    // ya elegido, así la persona llega al formulario con eso listo. Si el producto no trae número (0 = datos de respaldo),
+    // solo se elige el tipo y la persona escoge el producto en la lista.
+    fun elegirProductoParaCompra(productoId: Int) {
+        _formulario.value = _formulario.value.copy(
+            categoria = TiposColaboracion.COMPRA,
+            productoId = if (productoId == 0) null else productoId
+        )
     }
 
     // EXPLICAR: trae el nombre y el contacto guardados en 'Perfil' y los escribe en el formulario,
@@ -112,6 +126,7 @@ class FormularioViewModel @JvmOverloads constructor(
         val datos = _formulario.value
         val esDonacion = datos.categoria == TiposColaboracion.DONACION
         val esCompra = datos.categoria == TiposColaboracion.COMPRA
+        val esAlianza = datos.categoria == TiposColaboracion.ALIANZA_RSE
 
         val nuevosErrores = FormularioErrores(
             nombre = Validaciones.nombre(datos.nombre),
@@ -122,7 +137,9 @@ class FormularioViewModel @JvmOverloads constructor(
             aceptaTerminos = if (datos.aceptaTerminos) null else "Debes aceptar la política de privacidad para enviar",
             categoria = if (datos.categoria.isBlank()) "Debe seleccionar un tipo de colaboración" else null,
             // El producto solo se exige cuando el tipo es Compra de productos
-            producto = Validaciones.producto(datos.productoId, obligatorio = esCompra)
+            producto = Validaciones.producto(datos.productoId, obligatorio = esCompra),
+            // La organización solo se exige cuando el tipo es Alianza empresarial
+            organizacion = Validaciones.organizacion(datos.organizacion, obligatorio = esAlianza)
         )
         _errores.value = nuevosErrores
         return nuevosErrores == FormularioErrores()

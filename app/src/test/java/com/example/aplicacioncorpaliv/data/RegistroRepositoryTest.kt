@@ -179,4 +179,20 @@ class RegistroRepositoryTest {
 
         coVerify { dao.delete(registro) }
     }
+
+    @Test
+    fun `save envia la organizacion solo cuando el tipo es alianza empresarial`() = runTest {
+        val enviada = slot<SolicitudRequest>()
+        coEvery { api.crear(capture(enviada)) } returns Seguimiento("COL-DDDD5555", "ALIANZA_RSE", "RECIBIDA")
+        coEvery { dao.insert(any()) } just Runs
+        val repositorio = crearRepositorio()
+
+        // Alianza: la organización viaja al servidor, sin espacios sobrantes
+        repositorio.save(formularioDonacion().copy(categoria = "ALIANZA_RSE", organizacion = " Empresa Ejemplo S.A. "))
+        assertEquals("Empresa Ejemplo S.A.", enviada.captured.organizacion)
+
+        // Otro tipo con una organización sobrante: NO se envía
+        repositorio.save(formularioDonacion().copy(categoria = "VOLUNTARIADO", organizacion = "Empresa Ejemplo S.A."))
+        assertNull(enviada.captured.organizacion)
+    }
 }

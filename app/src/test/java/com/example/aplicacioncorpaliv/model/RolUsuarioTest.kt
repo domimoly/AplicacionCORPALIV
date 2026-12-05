@@ -98,8 +98,8 @@ class RolUsuarioTest {
 
     @Test
     fun `los permisos listados cambian segun el rol`() {
-        assertEquals(5, RolUsuario.Administrador.permisos().size)
-        assertEquals(4, RolUsuario.Gestor.permisos().size)
+        assertEquals(6, RolUsuario.Administrador.permisos().size)
+        assertEquals(5, RolUsuario.Gestor.permisos().size)
         assertEquals(2, RolUsuario.Analista.permisos().size)
         assertEquals(listOf("Modificar su propio perfil"), RolUsuario.Colaborador.permisos())
         assertNotEquals(RolUsuario.Gestor.permisos(), RolUsuario.Analista.permisos())
@@ -112,15 +112,35 @@ class RolUsuarioTest {
     )
 
     @Test
-    fun `el personal solo ve su panel, su cuenta y la configuracion`() {
-        val personal = listOf(RolUsuario.Administrador, RolUsuario.Gestor, RolUsuario.Analista)
-        personal.forEach { rol ->
-            assertEquals(
-                listOf(Pantallas.PANEL, Pantallas.MI_CUENTA, Pantallas.CONFIGURACION),
-                rol.pantallas
-            )
+    fun `cada rol del personal ve su panel, su cuenta, la configuracion y lo que su permiso le deja`() {
+        assertEquals(
+            listOf(Pantallas.PANEL, Pantallas.CONTENIDOS, Pantallas.USUARIOS, Pantallas.MI_CUENTA, Pantallas.CONFIGURACION),
+            RolUsuario.Administrador.pantallas
+        )
+        assertEquals(
+            listOf(Pantallas.PANEL, Pantallas.CONTENIDOS, Pantallas.MI_CUENTA, Pantallas.CONFIGURACION),
+            RolUsuario.Gestor.pantallas
+        )
+        assertEquals(
+            listOf(Pantallas.PANEL, Pantallas.MI_CUENTA, Pantallas.CONFIGURACION),
+            RolUsuario.Analista.pantallas
+        )
+        listOf(RolUsuario.Administrador, RolUsuario.Gestor, RolUsuario.Analista).forEach { rol ->
             assertEquals(Pantallas.PANEL, rol.pantallaInicial)
         }
+    }
+
+    @Test
+    fun `solo el gestor y el administrador pueden gestionar contenidos`() {
+        assertTrue(RolUsuario.Administrador.puedeGestionarContenidos)
+        assertTrue(RolUsuario.Gestor.puedeGestionarContenidos)
+        assertFalse(RolUsuario.Analista.puedeGestionarContenidos)
+        assertFalse(RolUsuario.Colaborador.puedeGestionarContenidos)
+        assertTrue(RolUsuario.Gestor.puedeVer(Pantallas.CONTENIDOS))
+        assertFalse(RolUsuario.Gestor.puedeVer(Pantallas.USUARIOS))
+        assertFalse(RolUsuario.Analista.puedeVer(Pantallas.CONTENIDOS))
+        assertFalse(RolUsuario.Colaborador.puedeVer(Pantallas.CONTENIDOS))
+        assertFalse(RolUsuario.Colaborador.puedeVer(Pantallas.USUARIOS))
     }
 
     @Test

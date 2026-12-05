@@ -13,6 +13,8 @@ object Pantallas {
     const val PERFIL = "Perfil"
     const val CONTACTO = "Contacto"
     const val PANEL = "Panel"
+    const val CONTENIDOS = "Contenidos"
+    const val USUARIOS = "Usuarios"
     const val MI_CUENTA = "Mi cuenta"
     const val CONFIGURACION = "Configuración"
 }
@@ -35,6 +37,8 @@ sealed class RolUsuario(val nombre: String, val titulo: String) {
     open val puedeCambiarEstado: Boolean = false
     open val puedeEliminar: Boolean = false
     open val puedeAdministrarUsuarios: Boolean = false
+    // Crear y editar los programas y productos que ve el público (pantalla Contenidos)
+    open val puedeGestionarContenidos: Boolean = false
 
     // Cada rol responde con su propio texto
     abstract fun mensajeDeBienvenida(nombreUsuario: String): String
@@ -55,7 +59,8 @@ sealed class RolUsuario(val nombre: String, val titulo: String) {
         if (puedeVerPanel) add("Ver las solicitudes")
         if (puedeCambiarEstado) add("Cambiar el estado de las solicitudes")
         if (puedeEliminar) add("Eliminar solicitudes")
-        if (puedeAdministrarUsuarios) add("Administrar usuarios (desde Swagger)")
+        if (puedeGestionarContenidos) add("Crear y editar programas y productos")
+        if (puedeAdministrarUsuarios) add("Administrar usuarios")
         add("Modificar su propio perfil")
     }
 
@@ -64,7 +69,17 @@ sealed class RolUsuario(val nombre: String, val titulo: String) {
         override val puedeVerPanel: Boolean = true
 
         // El personal solo ve su panel, su cuenta y la configuración. No ve lo del colaborador (perfil con foto, colaborar, contacto...)
-        override val pantallas: List<String> = listOf(Pantallas.PANEL, Pantallas.MI_CUENTA, Pantallas.CONFIGURACION)
+        // Además, si el rol tiene el permiso, ve 'Contenidos' (programas y productos) y 'Usuarios'.
+        // EXPLICAR: es un 'get()' (se calcula cada vez que se pregunta) porque los permisos los redefine cada subclase
+        // DESPUÉS de crearse Personal; con 'get()' ya tienen su valor final cuando se arma la lista.
+        override val pantallas: List<String>
+            get() = buildList {
+                add(Pantallas.PANEL)
+                if (puedeGestionarContenidos) add(Pantallas.CONTENIDOS)
+                if (puedeAdministrarUsuarios) add(Pantallas.USUARIOS)
+                add(Pantallas.MI_CUENTA)
+                add(Pantallas.CONFIGURACION)
+            }
         override val pantallaInicial: String = Pantallas.PANEL
         override val barraInferior: List<String> = listOf(Pantallas.PANEL, Pantallas.MI_CUENTA)
     }
@@ -73,6 +88,7 @@ sealed class RolUsuario(val nombre: String, val titulo: String) {
         override val puedeCambiarEstado: Boolean = true
         override val puedeEliminar: Boolean = true
         override val puedeAdministrarUsuarios: Boolean = true
+        override val puedeGestionarContenidos: Boolean = true
         override fun mensajeDeBienvenida(nombreUsuario: String) =
             "Hola $nombreUsuario. Como administrador gestionas solicitudes, contenidos y usuarios."
     }
@@ -80,6 +96,7 @@ sealed class RolUsuario(val nombre: String, val titulo: String) {
     object Gestor : Personal("GESTOR", "Gestor") {
         override val puedeCambiarEstado: Boolean = true
         override val puedeEliminar: Boolean = true
+        override val puedeGestionarContenidos: Boolean = true
         override fun mensajeDeBienvenida(nombreUsuario: String) =
             "Hola $nombreUsuario. Como gestor atiendes las solicitudes de colaboración."
     }

@@ -211,4 +211,57 @@ class FormularioViewModelTest {
         assertEquals("Ana Prueba", viewModel.formulario.value.nombre)
         assertEquals("perfil@ejemplo.cl", viewModel.formulario.value.medioContacto)
     }
+
+    @Test
+    fun `elegirProductoParaCompra deja el tipo Compra y el producto elegido`() {
+        val viewModel = crearViewModel()
+
+        viewModel.elegirProductoParaCompra(7)
+
+        assertEquals(TiposColaboracion.COMPRA, viewModel.formulario.value.categoria)
+        assertEquals(7, viewModel.formulario.value.productoId)
+    }
+
+    @Test
+    fun `elegirProductoParaCompra con id 0 elige solo el tipo`() {
+        val viewModel = crearViewModel()
+
+        viewModel.elegirProductoParaCompra(0)
+
+        assertEquals(TiposColaboracion.COMPRA, viewModel.formulario.value.categoria)
+        assertNull(viewModel.formulario.value.productoId)
+    }
+
+    @Test
+    fun `una alianza empresarial sin organizacion muestra el error`() {
+        val viewModel = crearViewModel()
+        llenarFormulario(viewModel, TiposColaboracion.ALIANZA_RSE)
+
+        val valido = viewModel.validarFormulario()
+
+        assertFalse(valido)
+        assertNotNull(viewModel.errores.value.organizacion)
+    }
+
+    @Test
+    fun `una alianza empresarial con organizacion es valida`() {
+        val viewModel = crearViewModel()
+        llenarFormulario(viewModel, TiposColaboracion.ALIANZA_RSE)
+        viewModel.actualizarOrganizacion("Empresa Ejemplo S.A.")
+
+        assertTrue(viewModel.validarFormulario())
+        assertNull(viewModel.errores.value.organizacion)
+    }
+
+    @Test
+    fun `la organizacion no se exige en los otros tipos y se borra al cambiar de tipo`() {
+        val viewModel = crearViewModel()
+        llenarFormulario(viewModel, TiposColaboracion.ALIANZA_RSE)
+        viewModel.actualizarOrganizacion("Empresa Ejemplo S.A.")
+
+        viewModel.actualizarCategoria(TiposColaboracion.VOLUNTARIADO)
+
+        assertEquals("", viewModel.formulario.value.organizacion)
+        assertTrue(viewModel.validarFormulario())
+    }
 }

@@ -1,7 +1,9 @@
 package com.example.aplicacioncorpaliv.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.aplicacioncorpaliv.data.AppDatabase
 import com.example.aplicacioncorpaliv.data.ContenidosRepository
 import com.example.aplicacioncorpaliv.data.DatosDeEjemplo
 import com.example.aplicacioncorpaliv.model.HistoriaImpacto
@@ -13,10 +15,11 @@ import kotlinx.coroutines.launch
 
 // EXPLICAR: entrega a la pantalla Impacto los indicadores y las historias que vienen de ms-contenidos.
 // Si la conexión falla, usa los datos de ejemplo de DatosDeEjemplo (ficticios y anonimizados).
-// Es un ViewModel (y no AndroidViewModel) porque no necesita el contexto de la app: no guarda nada en el teléfono.
-class ImpactoViewModel(
-    private val repositorio: ContenidosRepository = ContenidosRepository()
-) : ViewModel() {
+// Es AndroidViewModel porque necesita el contexto de la app para abrir la base de datos donde se guarda la copia sin conexión.
+class ImpactoViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: ContenidosRepository = ContenidosRepository(copias = AppDatabase.getInstance(application).cacheContenidoDao())
+) : AndroidViewModel(application) {
 
     private val _indicadores = MutableStateFlow<List<IndicadorImpacto>>(emptyList())
     val indicadores: StateFlow<List<IndicadorImpacto>> = _indicadores.asStateFlow()

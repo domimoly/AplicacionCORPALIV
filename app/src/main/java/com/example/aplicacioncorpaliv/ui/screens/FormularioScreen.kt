@@ -183,7 +183,7 @@ fun FormularioScreen(
         OutlinedTextField(
             value = formulario.nombre,
             onValueChange = { viewModel.actualizarNombre(it) },
-            label = { Text("Nombre y empresa (si corresponde)") },
+            label = { Text("Nombre") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             isError = errores.nombre != null,
@@ -372,6 +372,33 @@ fun FormularioScreen(
                     }
                 }
             }
+        }
+
+        // EXPLICAR: la organización solo se pide cuando el tipo es Alianza empresarial. En los demás tipos el campo ni aparece
+        AnimatedVisibility(visible = formulario.categoria == TiposColaboracion.ALIANZA_RSE) {
+            OutlinedTextField(
+                value = formulario.organizacion,
+                onValueChange = { viewModel.actualizarOrganizacion(it) },
+                label = { Text("Organización o empresa") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                isError = errores.organizacion != null,
+                trailingIcon = {
+                    AnimatedVisibility(visible = errores.organizacion != null) {
+                        Icon(
+                            imageVector = Icons.Filled.Error,
+                            contentDescription = "Error"
+                        )
+                    }
+                },
+                supportingText = {
+                    if (errores.organizacion != null) {
+                        Text(errores.organizacion!!)
+                    } else {
+                        Text("Nombre de la empresa que se suma a la alianza")
+                    }
+                }
+            )
         }
 
         // EXPLICAR: el monto solo se pide cuando el tipo es Donación. En los demás tipos el campo ni aparece
