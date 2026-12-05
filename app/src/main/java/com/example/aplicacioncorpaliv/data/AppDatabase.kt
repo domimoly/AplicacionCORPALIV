@@ -5,13 +5,15 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-// EXPLICAR: version = 4 porque la tabla 'registros' ahora tiene los campos estado, observacion, medioContacto y codigoSeguimiento.
+// EXPLICAR: version = 5 porque se agregó la tabla 'cache_contenido' (copia de programas, productos e impacto para verlos sin conexión).
+// Antes, en la versión 4, la tabla 'registros' ya tenía los campos estado, observacion, medioContacto y codigoSeguimiento.
 // Cada vez que cambia la estructura de una tabla hay que subir el número de versión.
 // IMPORTAAANTE | Si se agrega una tabla hay que sumarla en 'entities' y subir 'version'
-@Database(entities = [Registro::class, Contacto::class], version = 4, exportSchema = false)
+@Database(entities = [Registro::class, Contacto::class, CacheContenido::class], version = 5, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun registroDao(): RegistroDao
     abstract fun contactoDao(): ContactoDao
+    abstract fun cacheContenidoDao(): CacheContenidoDao
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null

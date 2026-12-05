@@ -1,7 +1,10 @@
 package com.example.aplicacioncorpaliv.viewmodel
 
+import android.app.Application
 import com.example.aplicacioncorpaliv.MainDispatcherRule
 import com.example.aplicacioncorpaliv.data.GestorRepository
+import com.example.aplicacioncorpaliv.data.SesionDataStore
+import com.example.aplicacioncorpaliv.data.SesionGuardada
 import com.example.aplicacioncorpaliv.errorHttp
 import com.example.aplicacioncorpaliv.model.LoginResponse
 import com.example.aplicacioncorpaliv.model.MensajeResponse
@@ -27,21 +30,29 @@ class GestorViewModelTest {
     @get:Rule
     val reglaMain = MainDispatcherRule()
 
+    private val aplicacion = mockk<Application>(relaxed = true)
     private val repositorio = mockk<GestorRepository>()
+    private val sesion = mockk<SesionDataStore>(relaxed = true)
     private val respuestaLogin = LoginResponse("token-falso", "Gestor Prueba", "gestor@ejemplo.cl", "GESTOR")
+
+    // 'guardada' es la sesión que había quedado en el teléfono (null = ninguna, como la primera vez que se abre la app)
+    private fun crearViewModel(guardada: SesionGuardada? = null): GestorViewModel {
+        coEvery { sesion.cargar() } returns guardada
+        return GestorViewModel(aplicacion, repositorio, sesion)
+    }
 
     // Crea el ViewModel con la sesión ya iniciada y 2 solicitudes cargadas
     private fun viewModelConSesion(): GestorViewModel {
         coEvery { repositorio.iniciarSesion("gestor@ejemplo.cl", "Clave123") } returns respuestaLogin
         coEvery { repositorio.listar("token-falso") } returns listOf(solicitudDePrueba(1), solicitudDePrueba(2))
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
         viewModel.iniciarSesion("gestor@ejemplo.cl", "Clave123")
         return viewModel
     }
 
     @Test
     fun `no inicia sesion si el correo o la clave estan vacios`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.iniciarSesion("", "")
 
@@ -51,7 +62,7 @@ class GestorViewModelTest {
 
     @Test
     fun `no inicia sesion si el correo no tiene arroba`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.iniciarSesion("gestor.ejemplo.cl", "Clave123")
 
@@ -71,7 +82,7 @@ class GestorViewModelTest {
     @Test
     fun `clave incorrecta muestra correo o clave incorrectos`() {
         coEvery { repositorio.iniciarSesion(any(), any()) } throws errorHttp(401)
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.iniciarSesion("gestor@ejemplo.cl", "mala")
 
@@ -83,7 +94,7 @@ class GestorViewModelTest {
     @Test
     fun `otro error del servidor en el login muestra su mensaje`() {
         coEvery { repositorio.iniciarSesion(any(), any()) } throws errorHttp(500)
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.iniciarSesion("gestor@ejemplo.cl", "Clave123")
 
@@ -93,7 +104,7 @@ class GestorViewModelTest {
     @Test
     fun `sin conexion el login muestra el aviso de conexion`() {
         coEvery { repositorio.iniciarSesion(any(), any()) } throws IOException("sin conexión")
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.iniciarSesion("gestor@ejemplo.cl", "Clave123")
 
@@ -112,7 +123,7 @@ class GestorViewModelTest {
 
     @Test
     fun `cargar sin sesion no llama al servidor`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.cargar()
 
@@ -172,7 +183,7 @@ class GestorViewModelTest {
 
     @Test
     fun `cambiarEstado sin sesion no llama al servidor`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.cambiarEstado(solicitudDePrueba(1), "EN_REVISION", "")
 
@@ -203,7 +214,7 @@ class GestorViewModelTest {
 
     @Test
     fun `eliminar sin sesion no llama al servidor`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.eliminar(solicitudDePrueba(1))
 
@@ -228,7 +239,7 @@ class GestorViewModelTest {
         coEvery { repositorio.iniciarSesion("persona@ejemplo.cl", "Clave123") } returns
             LoginResponse("token-falso", "Persona Prueba", "persona@ejemplo.cl", rol)
         coEvery { repositorio.listar("token-falso") } returns listOf(solicitudDePrueba(1), solicitudDePrueba(2))
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
         viewModel.iniciarSesion("persona@ejemplo.cl", "Clave123")
         return viewModel
     }
@@ -285,7 +296,7 @@ class GestorViewModelTest {
 
     @Test
     fun `cambiarModo cambia la forma de la pantalla y limpia el error`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
         viewModel.iniciarSesion("", "")
 
         viewModel.cambiarModo(ModoAcceso.REGISTRO)
@@ -300,7 +311,7 @@ class GestorViewModelTest {
     fun `registrar abre la sesion como colaborador`() {
         coEvery { repositorio.registrar("Ana Prueba", "ana@ejemplo.cl", "Clave1234") } returns
             LoginResponse("token-reg", "Ana Prueba", "ana@ejemplo.cl", "COLABORADOR")
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
         viewModel.cambiarModo(ModoAcceso.REGISTRO)
 
         viewModel.registrar("Ana Prueba", "ana@ejemplo.cl", "Clave1234", "Clave1234")
@@ -315,7 +326,7 @@ class GestorViewModelTest {
 
     @Test
     fun `registrar valida los datos antes de llamar al servidor`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.registrar("", "ana@ejemplo.cl", "Clave1234", "Clave1234")
         assertEquals("El nombre es obligatorio", viewModel.errorLogin.value)
@@ -337,7 +348,7 @@ class GestorViewModelTest {
     fun `registrar con un correo repetido muestra el mensaje del servidor`() {
         coEvery { repositorio.registrar(any(), any(), any()) } throws
             errorHttp(400, """{"message":"Ya existe un usuario con ese correo"}""")
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.registrar("Ana Prueba", "ana@ejemplo.cl", "Clave1234", "Clave1234")
 
@@ -352,7 +363,7 @@ class GestorViewModelTest {
     fun `solicitarCodigo guarda el codigo demo y pasa al paso 2`() {
         coEvery { repositorio.solicitarCodigo("ana@ejemplo.cl") } returns
             RecuperarResponse("Se generó un código", "123456")
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
         viewModel.cambiarModo(ModoAcceso.RECUPERAR)
 
         viewModel.solicitarCodigo("ana@ejemplo.cl")
@@ -364,7 +375,7 @@ class GestorViewModelTest {
 
     @Test
     fun `solicitarCodigo con un correo invalido no llama al servidor`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.solicitarCodigo("correo-malo")
 
@@ -376,7 +387,7 @@ class GestorViewModelTest {
     @Test
     fun `solicitarCodigo sin conexion deja el aviso de conexion`() {
         coEvery { repositorio.solicitarCodigo(any()) } throws IOException("sin conexión")
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.solicitarCodigo("ana@ejemplo.cl")
 
@@ -388,7 +399,7 @@ class GestorViewModelTest {
     fun `restablecerClave correcta vuelve al login con el mensaje del servidor`() {
         coEvery { repositorio.restablecerClave("ana@ejemplo.cl", "123456", "NuevaClave1") } returns
             MensajeResponse("Clave actualizada. Ya puedes iniciar sesión")
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
         viewModel.cambiarModo(ModoAcceso.RECUPERAR)
 
         viewModel.restablecerClave("ana@ejemplo.cl", "123456", "NuevaClave1", "NuevaClave1")
@@ -401,7 +412,7 @@ class GestorViewModelTest {
 
     @Test
     fun `restablecerClave valida el codigo y las claves antes de llamar al servidor`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.restablecerClave("ana@ejemplo.cl", "12", "NuevaClave1", "NuevaClave1")
         assertEquals("El código tiene 6 dígitos", viewModel.errorLogin.value)
@@ -419,7 +430,7 @@ class GestorViewModelTest {
     fun `restablecerClave con un codigo incorrecto muestra el mensaje del servidor`() {
         coEvery { repositorio.restablecerClave(any(), any(), any()) } throws
             errorHttp(400, """{"message":"El código no es válido o ya venció"}""")
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
         viewModel.cambiarModo(ModoAcceso.RECUPERAR)
 
         viewModel.restablecerClave("ana@ejemplo.cl", "000000", "NuevaClave1", "NuevaClave1")
@@ -477,10 +488,61 @@ class GestorViewModelTest {
 
     @Test
     fun `actualizarPerfil sin sesion no llama al servidor`() {
-        val viewModel = GestorViewModel(repositorio)
+        val viewModel = crearViewModel()
 
         viewModel.actualizarPerfil("Nombre Nuevo", "", "", "")
 
         coVerify(exactly = 0) { repositorio.actualizarPerfil(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `al iniciar sesion la guarda en el telefono`() {
+        val viewModel = viewModelConSesion()
+
+        coVerify { sesion.guardar(SesionGuardada("token-falso", "Gestor Prueba", "gestor@ejemplo.cl", "GESTOR")) }
+        assertEquals("Gestor Prueba", viewModel.gestorActual.value)
+    }
+
+    @Test
+    fun `al abrir la app restaura la sesion guardada sin pedir la clave`() {
+        coEvery { repositorio.listar("token-guardado") } returns listOf(solicitudDePrueba(1))
+        val guardada = SesionGuardada("token-guardado", "Ana Prueba", "ana@ejemplo.cl", "ANALISTA")
+
+        val viewModel = crearViewModel(guardada)
+
+        assertEquals("Ana Prueba", viewModel.gestorActual.value)
+        assertEquals("ana@ejemplo.cl", viewModel.correoActual.value)
+        assertSame(RolUsuario.Analista, viewModel.rolActual.value)
+        assertEquals(1, viewModel.solicitudes.value.size)
+        // La sesión restaurada ya estaba guardada: no se vuelve a guardar
+        coVerify(exactly = 0) { sesion.guardar(any()) }
+    }
+
+    @Test
+    fun `sin sesion guardada la app parte sin nadie ingresado`() {
+        val viewModel = crearViewModel()
+
+        assertNull(viewModel.rolActual.value)
+        assertNull(viewModel.gestorActual.value)
+    }
+
+    @Test
+    fun `cerrar sesion borra lo guardado en el telefono`() {
+        val viewModel = viewModelConSesion()
+
+        viewModel.cerrarSesion()
+
+        coVerify { sesion.borrar() }
+        assertNull(viewModel.rolActual.value)
+    }
+
+    @Test
+    fun `tokenActual entrega el token de la sesion y queda vacio al cerrarla`() {
+        val viewModel = viewModelConSesion()
+        assertEquals("token-falso", viewModel.tokenActual())
+
+        viewModel.cerrarSesion()
+
+        assertNull(viewModel.tokenActual())
     }
 }

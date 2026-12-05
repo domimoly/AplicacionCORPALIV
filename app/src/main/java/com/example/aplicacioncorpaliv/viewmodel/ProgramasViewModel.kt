@@ -1,7 +1,9 @@
 package com.example.aplicacioncorpaliv.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.aplicacioncorpaliv.data.AppDatabase
 import com.example.aplicacioncorpaliv.data.ContenidosRepository
 import com.example.aplicacioncorpaliv.data.DatosDeEjemplo
 import com.example.aplicacioncorpaliv.model.Programa
@@ -13,9 +15,10 @@ import kotlinx.coroutines.launch
 // Entrega a la pantalla Programas la lista que viene del microservicio ms-contenidos.
 // EXPLICAR: tiene 3 estados que la pantalla observa: la lista, si está cargando y si hubo un error.
 // Si la conexión falla (try/catch), muestra los datos de respaldo y avisa con un mensaje; la pantalla ofrece 'Reintentar'.
-class ProgramasViewModel(
-    private val repositorio: ContenidosRepository = ContenidosRepository()
-) : ViewModel() {
+class ProgramasViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: ContenidosRepository = ContenidosRepository(copias = AppDatabase.getInstance(application).cacheContenidoDao())
+) : AndroidViewModel(application) {
 
     private val _programas = MutableStateFlow<List<Programa>>(emptyList())
     val programas: StateFlow<List<Programa>> = _programas.asStateFlow()

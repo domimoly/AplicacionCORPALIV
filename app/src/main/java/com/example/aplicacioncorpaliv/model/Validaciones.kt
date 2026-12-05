@@ -57,6 +57,28 @@ object Validaciones {
         else -> null
     }
 
+    // La organización (empresa) solo se pide en las alianzas empresariales ('obligatorio' = true). En los demás tipos se ignora.
+    // EXPLICAR: es la misma idea que 'monto' y 'producto': una regla que solo se exige cuando el tipo de colaboración lo necesita.
+    // Son las mismas reglas que valida el servidor (ms-vinculacion).
+    fun organizacion(valor: String, obligatorio: Boolean): String? {
+        if (!obligatorio) return null
+        return when {
+            valor.isBlank() -> "La organización es obligatoria en una alianza empresarial"
+            valor.trim().length < 2 -> "La organización debe tener al menos 2 caracteres"
+            valor.trim().length > 100 -> "La organización no puede superar los 100 caracteres"
+            else -> null
+        }
+    }
+
+    // Textos de la gestión de contenidos (programas y productos). 'campo' es el nombre que sale en el mensaje ("El nombre").
+    // EXPLICAR: una sola función sirve para todos los campos de texto: cambia solo el nombre, el largo máximo y si es obligatorio.
+    // Son los mismos largos que valida el servidor, así la app avisa antes de enviar.
+    fun textoContenido(valor: String, campo: String, maximo: Int, obligatorio: Boolean): String? = when {
+        obligatorio && valor.isBlank() -> "$campo es obligatorio"
+        valor.trim().length > maximo -> "$campo no puede superar los $maximo caracteres"
+        else -> null
+    }
+
     // El monto solo se pide en las donaciones ('obligatorio' = true). En los demás tipos se ignora
     fun monto(valor: String, obligatorio: Boolean): String? {
         if (!obligatorio) return null

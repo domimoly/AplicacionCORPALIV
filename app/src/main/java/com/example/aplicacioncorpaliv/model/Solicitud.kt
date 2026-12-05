@@ -15,7 +15,9 @@ data class SolicitudRequest(
     val prioritario: Boolean = false,
     val aceptaPrivacidad: Boolean,
     // EXPLICAR: id del producto (de ms-catalogo). Solo se envía en 'Compra de productos'; ms-vinculacion comprueba que exista
-    val productoId: Int? = null
+    val productoId: Int? = null,
+    // Nombre de la empresa. Solo se envía en 'Alianza empresarial'; el servidor lo exige en ese tipo
+    val organizacion: String? = null
 )
 
 // Lo que el servidor RESPONDE al crear una solicitud o al consultar con el código: el estado, SIN datos personales
@@ -42,7 +44,9 @@ data class Solicitud(
     val observacion: String? = null,
     val fechaCreacion: String? = null,
     // Producto por el que consultó la persona (solo en 'Compra de productos'). El panel busca su nombre en el catálogo
-    val productoId: Int? = null
+    val productoId: Int? = null,
+    // Empresa u organización (solo en 'Alianza empresarial')
+    val organizacion: String? = null
 )
 
 // Lo que el gestor ENVÍA en PATCH /solicitudes/{id}/estado

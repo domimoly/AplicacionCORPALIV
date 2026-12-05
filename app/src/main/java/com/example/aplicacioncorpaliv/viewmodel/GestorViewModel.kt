@@ -1,8 +1,11 @@
 package com.example.aplicacioncorpaliv.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.aplicacioncorpaliv.data.GestorRepository
+import com.example.aplicacioncorpaliv.data.SesionDataStore
+import com.example.aplicacioncorpaliv.data.SesionGuardada
 import com.example.aplicacioncorpaliv.data.remote.mensajeDeError
 import com.example.aplicacioncorpaliv.model.EstadoSolicitud
 import com.example.aplicacioncorpaliv.model.LoginResponse
@@ -21,15 +24,21 @@ import retrofit2.HttpException
 // EXPLICAR: al iniciar sesión (o al registrarse) el servidor (ms-admin) entrega un TOKEN. El ViewModel lo guarda en una
 // variable PRIVADA y lo envía en cada petición. 'gestorActual' es null mientras nadie ha iniciado sesión: la pantalla mira
 // ese valor y muestra el acceso o la cuenta. 'rolActual' guarda el ROL (un objeto RolUsuario): la pantalla le pregunta qué
-// puede hacer (polimorfismo) y muestra u oculta los botones. La sesión vive en memoria: se mantiene al girar el teléfono,
-// pero se pierde al cerrar la app.
-// AVANZADO: no es AndroidViewModel porque no necesita el contexto: todo se pide al servidor, no a Room.
-class GestorViewModel(
-    private val repositorio: GestorRepository = GestorRepository()
-) : ViewModel() {
+// puede hacer (polimorfismo) y muestra u oculta los botones. La sesión se guarda también en el teléfono (SesionDataStore):
+// se mantiene al girar el teléfono Y al cerrar y volver a abrir la app. Solo se borra al cerrar sesión.
+// AVANZADO: es AndroidViewModel porque necesita el contexto de la app para usar DataStore. @JvmOverloads crea también el constructor
+// que recibe SOLO 'application' (el que usa viewModel() en la app); en los tests unitarios los demás parámetros se reemplazan por MockK.
+class GestorViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: GestorRepository = GestorRepository(),
+    private val sesion: SesionDataStore = SesionDataStore(application)
+) : AndroidViewModel(application) {
 
     // El token JWT. No es un StateFlow porque la pantalla no necesita verlo, solo se usa para llamar al servidor
     private var token: String? = null
+
+    // EXPLICAR: el token no se muestra, pero las pantallas de gestión (Contenidos y Usuarios) lo necesitan para llamar al servidor
+    fun tokenActual(): String? = token
 
     private val _gestorActual = MutableStateFlow<String?>(null)
     val gestorActual: StateFlow<String?> = _gestorActual.asStateFlow()
@@ -79,6 +88,16 @@ class GestorViewModel(
     // Mensaje corto sobre la última acción (por ejemplo 'Estado actualizado' o el error del servidor)
     private val _aviso = MutableStateFlow<String?>(null)
     val aviso: StateFlow<String?> = _aviso.asStateFlow()
+
+    // EXPLICAR: este bloque va DESPUÉS de todas las variables de arriba, porque al abrir la sesión se usan esas variables.
+    // Al crearse el ViewModel (al abrir la app) se busca si quedó una sesión guardada. Si la hay, se abre sola
+    // (sin volver a pedir el correo y la clave) y no se vuelve a guardar porque ya estaba guardada.
+    init {
+        viewModelScope.launch {
+            val guardada = sesion.cargar() ?: return@launch
+            abrirSesion(LoginResponse(guardada.token, guardada.nombre, guardada.correo, guardada.rol), guardar = false)
+        }
+    }
 
     // Cambia entre iniciar sesión, registrarse y recuperar la clave. Limpia los mensajes de la forma anterior
     fun cambiarModo(nuevo: ModoAcceso) {
@@ -215,19 +234,28 @@ class GestorViewModel(
 
     // Guarda la sesión que entregó el servidor (login o registro). Solo el personal carga las solicitudes:
     // un colaborador no tiene permiso y el servidor le respondería 403
-    private fun abrirSesion(respuesta: LoginResponse) {
+    private fun abrirSesion(respuesta: LoginResponse, guardar: Boolean = true) {
         val rol = RolUsuario.desde(respuesta.rol)
         token = respuesta.token
         _gestorActual.value = respuesta.nombre
         _correoActual.value = respuesta.correo
         _rolActual.value = rol
         cambiarModo(ModoAcceso.LOGIN)
+        if (guardar) {
+            viewModelScope.launch {
+                sesion.guardar(SesionGuardada(respuesta.token, respuesta.nombre, respuesta.correo, respuesta.rol))
+            }
+        }
         if (rol.puedeVerPanel) {
             cargar()
         }
     }
 
     fun cerrarSesion() {
+        // Se borra también lo guardado en el teléfono, para que la app no vuelva a abrir esta sesión
+        viewModelScope.launch {
+            sesion.borrar()
+        }
         token = null
         _gestorActual.value = null
         _correoActual.value = null

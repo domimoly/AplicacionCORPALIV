@@ -13,5 +13,7 @@ data class FormularioModel(
     val fecha: Long? = null,
     val categoria: String = "",
     // EXPLICAR: número (id) del producto elegido en 'Compra de productos'. null = todavía no se elige ninguno
-    val productoId: Int? = null
+    val productoId: Int? = null,
+    // EXPLICAR: nombre de la empresa u organización. Solo se pide (y se envía) en 'Alianza empresarial'
+    val organizacion: String = ""
 )

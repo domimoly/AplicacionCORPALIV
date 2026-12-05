@@ -19,6 +19,8 @@ class PerfilDataStore(private val context: Context) {
     companion object {
         private val NOMBRE = stringPreferencesKey("perfil_nombre")
         private val MEDIO_CONTACTO = stringPreferencesKey("perfil_medio_contacto")
+        // Ruta del archivo de la imagen de perfil (copiada a la memoria interna por ImagenPerfilStorage)
+        private val IMAGEN = stringPreferencesKey("perfil_imagen")
     }
 
     // ?: "" significa 'si todavía no hay nada guardado, usa texto vacío'
@@ -27,6 +29,15 @@ class PerfilDataStore(private val context: Context) {
 
     val medioContacto: Flow<String> =
         context.dataStorePerfil.data.map { preferencias -> preferencias[MEDIO_CONTACTO] ?: "" }
+
+    val imagen: Flow<String> =
+        context.dataStorePerfil.data.map { preferencias -> preferencias[IMAGEN] ?: "" }
+
+    suspend fun guardarImagen(ruta: String) {
+        context.dataStorePerfil.edit { preferencias ->
+            preferencias[IMAGEN] = ruta
+        }
+    }
 
     suspend fun guardar(nombre: String, medioContacto: String) {
         context.dataStorePerfil.edit { preferencias ->

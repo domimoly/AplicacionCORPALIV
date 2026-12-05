@@ -3,6 +3,7 @@ package com.example.aplicacioncorpaliv.viewmodel
 import android.app.Application
 import android.net.Uri
 import com.example.aplicacioncorpaliv.MainDispatcherRule
+import com.example.aplicacioncorpaliv.data.ImagenPerfilStorage
 import com.example.aplicacioncorpaliv.data.PerfilDataStore
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -27,11 +28,20 @@ class PerfilViewModelTest {
 
     private val aplicacion = mockk<Application>(relaxed = true)
     private val dataStore = mockk<PerfilDataStore>()
+    private val almacenImagen = mockk<ImagenPerfilStorage>()
 
-    private fun crearViewModel(nombre: String = "", contacto: String = ""): PerfilViewModel {
+    private fun crearViewModel(
+        nombre: String = "",
+        contacto: String = "",
+        rutaImagen: String = "",
+        rutaCopia: String? = null
+    ): PerfilViewModel {
         every { dataStore.nombre } returns flowOf(nombre)
         every { dataStore.medioContacto } returns flowOf(contacto)
-        return PerfilViewModel(aplicacion, dataStore)
+        every { dataStore.imagen } returns flowOf(rutaImagen)
+        // Por defecto la copia "falla" (null): así los tests de antes no necesitan archivos reales
+        coEvery { almacenImagen.copiar(any()) } returns rutaCopia
+        return PerfilViewModel(aplicacion, dataStore, almacenImagen)
     }
 
     @Test
@@ -128,5 +138,36 @@ class PerfilViewModelTest {
         viewModel.ocultarMensajeGuardado()
 
         assertFalse(viewModel.guardadoCorrectamente.value)
+    }
+
+    @Test
+    fun `una imagen elegida se copia y su ruta se guarda en el telefono`() {
+        coEvery { dataStore.guardarImagen("/data/perfil_1.jpg") } just Runs
+        val viewModel = crearViewModel(rutaCopia = "/data/perfil_1.jpg")
+        val uri = mockk<Uri>()
+
+        viewModel.actualizarImagenDesdeGaleria(uri)
+
+        assertSame(uri, viewModel.imagenUri.value)
+        coVerify { dataStore.guardarImagen("/data/perfil_1.jpg") }
+    }
+
+    @Test
+    fun `si la copia falla la imagen se muestra pero no se guarda la ruta`() {
+        val viewModel = crearViewModel()
+
+        viewModel.actualizarImagenDesdeGaleria(mockk<Uri>())
+
+        coVerify(exactly = 0) { dataStore.guardarImagen(any()) }
+    }
+
+    @Test
+    fun `al crearse vuelve a mostrar la imagen guardada`() {
+        val uriGuardada = mockk<Uri>()
+        every { almacenImagen.comoUri("/data/perfil_1.jpg") } returns uriGuardada
+
+        val viewModel = crearViewModel(rutaImagen = "/data/perfil_1.jpg")
+
+        assertSame(uriGuardada, viewModel.imagenUri.value)
     }
 }

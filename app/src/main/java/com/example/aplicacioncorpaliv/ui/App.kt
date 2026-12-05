@@ -31,6 +31,7 @@ import com.example.aplicacioncorpaliv.ui.screens.AccesoScreen
 import com.example.aplicacioncorpaliv.ui.screens.BienvenidaScreen
 import com.example.aplicacioncorpaliv.ui.screens.ConfiguracionScreen
 import com.example.aplicacioncorpaliv.ui.screens.ContactoScreen
+import com.example.aplicacioncorpaliv.ui.screens.ContenidosGestionScreen
 import com.example.aplicacioncorpaliv.ui.screens.FormularioScreen
 import com.example.aplicacioncorpaliv.ui.screens.ImpactoScreen
 import com.example.aplicacioncorpaliv.ui.screens.InicioScreen
@@ -41,6 +42,7 @@ import com.example.aplicacioncorpaliv.ui.screens.ProductosScreen
 import com.example.aplicacioncorpaliv.ui.screens.ProgramasScreen
 import com.example.aplicacioncorpaliv.ui.screens.QuienesSomosScreen
 import com.example.aplicacioncorpaliv.ui.screens.RegistrosScreen
+import com.example.aplicacioncorpaliv.ui.screens.UsuariosScreen
 import com.example.aplicacioncorpaliv.viewmodel.GestorViewModel
 
 // EXPLICAR: la app tiene 3 etapas, y cada una se decide mirando si hay sesión y qué ROL tiene:
@@ -215,6 +217,20 @@ fun App(
                                         irA(Pantallas.MI_CUENTA)
                                     },
                                     viewModel = gestorViewModel
+                                )
+                            }
+                            // Solo gestor y administrador: crear y editar los programas y productos que ve el público
+                            Pantallas.CONTENIDOS -> {
+                                ContenidosGestionScreen(
+                                    modifier = Modifier.padding(innerPadding),
+                                    gestorViewModel = gestorViewModel
+                                )
+                            }
+                            // Solo el administrador: crear usuarios y cambiar su rol o estado
+                            Pantallas.USUARIOS -> {
+                                UsuariosScreen(
+                                    modifier = Modifier.padding(innerPadding),
+                                    gestorViewModel = gestorViewModel
                                 )
                             }
                             // Todos los roles: los datos de la cuenta (nombre y clave) y cerrar sesión
