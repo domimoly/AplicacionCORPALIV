@@ -385,8 +385,8 @@ Commits por persona al momento de escribir esta sección:
 
 | Repositorio | Dominga Ruiz | Javiera Faundez | Computador del laboratorio (`AV-Alumno`) |
 |---|:---:|:---:|:---:|
-| [AplicacionCORPALIV](https://github.com/domimoly/AplicacionCORPALIV) (app) | 39 | 1 | 1 |
-| [AplicacionCORPALIVBackend](https://github.com/domimoly/AplicacionCORPALIVBackend) (backend) | 6 | 0 | 0 |
+| [AplicacionCORPALIV](https://github.com/domimoly/AplicacionCORPALIV) (app) | 43 | 1 | 1 |
+| [AplicacionCORPALIVBackend](https://github.com/domimoly/AplicacionCORPALIVBackend) (backend) | 9 | 0 | 0 |
 
 - Tablero de Trello: **[CORPALIV - DSY1105](https://trello.com/b/0xajfhos/corpaliv-dsy1105)**.
 - Los commits hechos desde el computador del laboratorio de Duoc salen con el nombre `AV-Alumno`.
