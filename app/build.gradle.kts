@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp") version "2.0.21-1.0.28"
+}
+
+// Datos de la firma del APK: se leen de firma.properties, que no se sube al repositorio
+val firma = Properties().apply {
+    val archivo = rootProject.file("firma.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
 
 android {
@@ -21,15 +29,14 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // FIRMA DEL APK: datos del archivo corpaliv.jks (está en la raíz del proyecto, una carpeta más arriba que 'app').
-    // EXPLICAR: el APK debe estar firmado digitalmente para poder publicarse; esta es la llave que lo firma.
-    // Las claves están escritas aquí solo porque es un proyecto académico con una llave de práctica.
     signingConfigs {
-        create("release") {
-            storeFile = file("../corpaliv.jks")
-            storePassword = "clave-retirada"
-            keyAlias = "corpaliv"
-            keyPassword = "clave-retirada"
+        if (firma.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(firma.getProperty("archivo"))
+                storePassword = firma.getProperty("claveAlmacen")
+                keyAlias = firma.getProperty("alias")
+                keyPassword = firma.getProperty("claveLlave")
+            }
         }
     }
 
@@ -38,7 +45,7 @@ android {
             enableUnitTestCoverage = true
         }
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

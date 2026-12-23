@@ -400,10 +400,18 @@ Commits por persona al momento de escribir esta sección:
 | Elemento | Enlace o archivo |
 |---|---|
 | APK firmado (release) | [`app/release/app-release.apk`](app/release/app-release.apk) |
-| Archivo `.jks` (en el repositorio) | [`corpaliv.jks`](corpaliv.jks) |
 | Captura de la generación del APK firmado | [`capturas/apk-firmado-resultado.png`](capturas/apk-firmado-resultado.png) |
 
-Datos del `.jks` (clave de uso académico, no protege nada real): alias `corpaliv`, clave del almacén y de la clave `clave-retirada`.
+La llave de firma (`.jks`) y sus claves no están en el repositorio. Para firmar el APK se usa una llave propia y un archivo `firma.properties` en la raíz del proyecto (ambos están en `.gitignore`):
+
+```properties
+archivo=mi-llave.jks
+alias=mi-alias
+claveAlmacen=...
+claveLlave=...
+```
+
+Sin ese archivo la app se ejecuta igual desde Android Studio, en modo `debug`.
 
 Generación del APK firmado en Android Studio (Build → Generate Signed App Bundle or APK), con la variante `release` y la llave `corpaliv`:
 
