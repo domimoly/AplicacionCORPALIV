@@ -399,7 +399,7 @@ Commits por persona al momento de escribir esta sección:
 
 | Elemento | Enlace o archivo |
 |---|---|
-| APK firmado (release) | [`app/release/app-release.apk`](app/release/app-release.apk) |
+| APK firmado (release) | [Descargar desde Releases](https://github.com/domimoly/AplicacionCORPALIV/releases/latest) |
 | Captura de la generación del APK firmado | [`capturas/apk-firmado-resultado.png`](capturas/apk-firmado-resultado.png) |
 
 La llave de firma (`.jks`) y sus claves no están en el repositorio. Para firmar el APK se usa una llave propia y un archivo `firma.properties` en la raíz del proyecto (ambos están en `.gitignore`):
