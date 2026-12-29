@@ -17,6 +17,9 @@ local.properties
 .kotlin/
 .kotlin/
 
+# APK generado (se publica en Releases)
+/app/release/
+
 # Llave de firma del APK
 *.jks
 firma.properties
